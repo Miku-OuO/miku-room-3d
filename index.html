@@ -314,7 +314,7 @@ async function loadModel(name) {
   ax.rFwd = new V().crossVectors(ra, Z).normalize().negate();
   // frame
   const box = new THREE.Box3().setFromObject(mesh);
-  frameH = (box.max.y - box.min.y) * 1.08; frameY = (box.max.y + box.min.y) / 2;
+  frameH = (box.max.y - box.min.y) * 1.14; frameY = (box.max.y + box.min.y) / 2;
   resize();
   helper = null; solvers = {};
   pose(0);
@@ -330,7 +330,11 @@ async function loadModel(name) {
 // ---------- feedback ----------
 const bub = document.getElementById('bub');
 let bubT = 0;
+const showBub = clear ? Q.get('bubble') === '1' : Q.get('bubble') !== '0';
 function say(text) {
+  // tell the page that embeds us (e.g. Muse room) so it can show the line in its own dialog box
+  try { if (parent !== window) parent.postMessage({ source: 'miku-room-3d', type: 'say', char, name: CHARS[char].name, text }, '*'); } catch (e) {}
+  if (!showBub) return;
   bub.textContent = text; bub.classList.add('on');
   clearTimeout(bubT); bubT = setTimeout(() => bub.classList.remove('on'), 2400);
 }
