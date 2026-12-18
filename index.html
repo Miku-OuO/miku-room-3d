@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body{font:600 15px/1.4 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#f7b6c8 0%,#f9c9b8 55%,#bfe9e4 100%)}
-html.clear,body.clear{background:transparent!important;color-scheme:normal}
+html.clear,body.clear{background:transparent!important;color-scheme:dark}
 #stage{position:fixed;inset:0}
 canvas{display:block;width:100%;height:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -53,7 +53,11 @@ import { OutlineEffect } from './lib/jsm/effects/OutlineEffect.js';
 {
 const Q = new URLSearchParams(location.search);
 const clear = Q.get('bg') === 'transparent' || location.hash === '#clear';
-if (clear) { document.body.classList.add('clear'); document.documentElement.classList.add('clear'); }
+if (clear) {
+  document.body.classList.add('clear'); document.documentElement.classList.add('clear');
+  // an iframe only stays see-through when its color-scheme matches the page around it (default dark; ?cs=light to change)
+  const cs = Q.get('cs'); if (cs === 'light' || cs === 'normal' || cs === 'dark') document.documentElement.style.colorScheme = cs;
+}
 
 // ---------- renderer ----------
 const stage = document.getElementById('stage');

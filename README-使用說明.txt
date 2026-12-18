@@ -7,5 +7,6 @@
   ?bg=transparent  透明背景（給 Muse 房間疊在背景上用，這時會隱藏按鈕，作者標示仍保留）
   ?char=miku 或 ?char=rin  指定角色
   ?outfit=Black（初音黑色）、?outfit=SRFSB（鈴黑色）
+  ?cs=light  外層網頁是淺色模式時用（預設 dark；iframe 要跟外層一致才會透明）
   ?bubble=0 / ?bubble=1  關閉／開啟角色頭上的對話泡泡（透明模式預設關閉）
 ・角色說話時會用 postMessage 通知外層網頁：{source:'miku-room-3d', type:'say', char, name, text}，外層可以把台詞顯示在自己的對話框。
