@@ -178,8 +178,8 @@ const A = {
       R('頭', 0.22, 0.2 * Math.sin(t * 3), 0.1, w);
       R('上半身', 0.08, 0, 0, w);
       R('左肩', 0, 0, 0.18, w); R('右肩', 0, 0, -0.18, w);
-      RV('左腕', ax.lFwd, 0.9, w); R('左腕', 0, 0, 0.5, w); RV('左ひじ', ax.lBend, 1.6, w);
-      RV('右腕', ax.rFwd, 0.9, w); R('右腕', 0, 0, -0.5, w); RV('右ひじ', ax.rBend, 1.6, w);
+      RV('左腕', ax.lFwd, 0.6, w); R('左腕', 0, 0, 0.35, w); RV('左ひじ', ax.lBend, 2.1, w);
+      RV('右腕', ax.rFwd, 0.6, w); R('右腕', 0, 0, -0.35, w); RV('右ひじ', ax.rBend, 2.1, w);
       M('はぅ', 1, w); M('照れ', 1, w); M('照れ２', 0.6, w); M('ω', 1, w);
     });
   },
@@ -325,10 +325,10 @@ async function loadModel(name) {
   armA['左'] = Math.atan2(la.y, la.x); armA['右'] = Math.atan2(ra.y, -ra.x);
   armA.base = UP + armA['左'];
   const lf = dir('左ひじ', '左手首'), rf = dir('右ひじ', '右手首'), Z = new V(0, 0, 1);
-  ax.lBend = new V().crossVectors(lf, Z).normalize().negate();
-  ax.rBend = new V().crossVectors(rf, Z).normalize().negate();
-  ax.lFwd = new V().crossVectors(la, Z).normalize().negate();
-  ax.rFwd = new V().crossVectors(ra, Z).normalize().negate();
+  ax.lBend = new V().crossVectors(lf, Z).normalize();
+  ax.rBend = new V().crossVectors(rf, Z).normalize();
+  ax.lFwd = new V().crossVectors(la, Z).normalize();
+  ax.rFwd = new V().crossVectors(ra, Z).normalize();
   // frame
   const box = new THREE.Box3().setFromObject(mesh);
   frameH = (box.max.y - box.min.y) * 1.04; frameY = (box.max.y + box.min.y) / 2;
