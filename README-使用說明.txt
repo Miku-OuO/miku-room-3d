@@ -12,3 +12,4 @@
   ?bubble=0 / ?bubble=1  關閉／開啟角色頭上的對話泡泡（透明模式預設關閉）
 ・角色說話時會用 postMessage 通知外層網頁：{source:'miku-room-3d', type:'say', char, name, text}，外層可以把台詞顯示在自己的對話框。
 ・操作：點角色＝觸摸反應；左右拖曳＝360 度旋轉；上下拖曳＝從正面到稍微俯視；雙指縮放（電腦用滾輪）；在空白處點兩下＝視角歸位。
+・載入完成會送出 {source:'miku-room-3d', type:'ready', char, name, outfit}；失敗會送出 {source:'miku-room-3d', type:'error', char, message}。

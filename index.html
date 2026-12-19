@@ -340,6 +340,7 @@ async function loadModel(name) {
   const o = helper.objects.get(mesh);
   solvers = { ik: o.ikSolver, grant: o.grantSolver };
   load.style.opacity = 0; stage.style.opacity = 1;
+  tell({ type: 'ready', name: C.name, outfit: name });
   acts.length = 0;
   setTimeout(() => { A.hello(); say(pick(L('hello'))); }, 400);
 }
@@ -347,6 +348,7 @@ async function loadModel(name) {
 // ---------- feedback ----------
 const bub = document.getElementById('bub');
 let bubT = 0;
+const tell = msg => { try { if (parent !== window) parent.postMessage({ source: 'miku-room-3d', char, ...msg }, '*'); } catch (e) {} };
 const showBub = clear ? Q.get('bubble') === '1' : Q.get('bubble') !== '0';
 function say(text) {
   // tell the page that embeds us (e.g. Muse room) so it can show the line in its own dialog box
@@ -492,7 +494,7 @@ function drawUI() {
 }
 function setOutfit(o) {
   outfit = o; store.set('outfit-' + char, o); drawUI();
-  loadModel(o).catch(err => { pct.textContent = '載入失敗：' + err; });
+  loadModel(o).catch(err => { pct.textContent = '載入失敗：' + err; tell({ type: 'error', message: String(err) }); });
 }
 function setChar(c) {
   char = c; store.set('char', c);
