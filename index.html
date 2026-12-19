@@ -143,13 +143,15 @@ const L = k => (char === 'rin' ? RIN : lines)[k];
 // ---------- helpers ----------
 const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 const V = THREE.Vector3;
-let acc = new Map(), pacc = new Map(), macc = {};
+let acc = new Map(), acc2 = new Map(), pacc = new Map(), macc = {};
 function R(name, x, y, z, w = 1) { const b = B[name]; if (!b) return; let v = acc.get(b); if (!v) acc.set(b, v = new V()); v.x += x * w; v.y += y * w; v.z += z * w; }
-function RV(name, axis, a, w = 1) { if (axis) R(name, axis.x * a, axis.y * a, axis.z * a, w); }
+// RV: a swing applied before the R rotations (inner), e.g. bring the arm forward first, then raise it
+function RV(name, axis, a, w = 1) { const b = B[name]; if (!b || !axis) return; let v = acc2.get(b); if (!v) acc2.set(b, v = new V()); v.addScaledVector(axis, a * w); }
 function P(name, x, y, z, w = 1) { const b = B[name]; if (!b) return; let v = pacc.get(b); if (!v) pacc.set(b, v = new V()); v.x += x * w; v.y += y * w; v.z += z * w; }
 function M(name, v, w = 1) { if (name in morph) macc[name] = Math.max(macc[name] || 0, v * w); }
 let ax = {}, armA = {};
 const UP = 1.22; // arm hang angle below horizontal
+let PALM = 1.4; // forearm twist so the waving palm faces forward
 
 function play(kind, dur, fn) {
   for (const a of acts) if (a.out == null) a.out = now;
@@ -186,8 +188,9 @@ const A = {
   hand(side) { // side 1 = character left (+x)
     const s = side > 0 ? '左' : '右';
     play('hand', 2.4, (t, w) => {
-      R(s + '腕', 0, 0, side * (UP + 0.4), w);
-      R(s + 'ひじ', 0, 0, side * (1.35 + 0.45 * Math.sin(t * 11)), w);
+      RV(s + '腕', side > 0 ? ax.lFwd : ax.rFwd, 0.55, w); R(s + '腕', 0, 0, side * (UP + 0.25), w);
+      R(s + 'ひじ', 0, 0, side * (1.3 + 0.4 * Math.sin(t * 11)), w);
+      RV(s + '手捩', side > 0 ? ax.lTw : ax.rTw, PALM, w);
       R('頭', 0, 0.1 * side, -0.1 * side, w);
       R('上半身', 0, 0, -0.05 * side, w);
       M('笑い', 1, w); M('あ', 0.6, w);
@@ -234,8 +237,9 @@ const A = {
   },
   hello() {
     play('hello', 2.2, (t, w) => {
-      R('右腕', 0, 0, -(UP + 0.45), w);
+      RV('右腕', ax.rFwd, 0.55, w); R('右腕', 0, 0, -(UP + 0.3), w);
       R('右ひじ', 0, 0, -(1.3 + 0.4 * Math.sin(t * 10)), w);
+      RV('右手捩', ax.rTw, PALM, w);
       R('頭', 0, -0.08, 0.1, w);
       M('笑い', 1, w); M('あ', 0.6, w);
     });
@@ -244,7 +248,7 @@ const A = {
 
 // ---------- pose each frame ----------
 function pose(dt) {
-  acc.clear(); pacc.clear(); macc = {};
+  acc.clear(); acc2.clear(); pacc.clear(); macc = {};
   // base: arms relaxed at the sides
   R('左腕', 0, 0, -armA.base); R('右腕', 0, 0, armA.base);
   RV('左ひじ', ax.lBend, 0.18); RV('右ひじ', ax.rBend, 0.18);
@@ -280,6 +284,7 @@ function pose(dt) {
   for (const r of rest) { r.b.quaternion.copy(r.q); r.b.position.copy(r.p); }
   const q = new THREE.Quaternion(), v = new V();
   for (const [b, rv] of acc) { const l = rv.length(); if (l > 1e-6) { q.setFromAxisAngle(v.copy(rv).divideScalar(l), l); b.quaternion.multiply(q); } }
+  for (const [b, rv] of acc2) { const l = rv.length(); if (l > 1e-6) { q.setFromAxisAngle(v.copy(rv).divideScalar(l), l); b.quaternion.multiply(q); } }
   for (const [b, pv] of pacc) b.position.add(pv);
   for (const k in morph) {
     const target = macc[k] || 0, i = morph[k];
@@ -329,6 +334,7 @@ async function loadModel(name) {
   ax.rBend = new V().crossVectors(rf, Z).normalize();
   ax.lFwd = new V().crossVectors(la, Z).normalize();
   ax.rFwd = new V().crossVectors(ra, Z).normalize();
+  ax.lTw = lf.clone(); ax.rTw = rf.clone();
   // frame
   const box = new THREE.Box3().setFromObject(mesh);
   frameH = (box.max.y - box.min.y) * 1.04; frameY = (box.max.y + box.min.y) / 2;
